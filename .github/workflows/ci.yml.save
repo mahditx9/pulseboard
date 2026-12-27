@@ -1,0 +1,110 @@
+name: PulseBoard CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality Checks
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    # Temporary PostgreSQL database for CI
+    services:
+      postgres:
+        image: postgres:18-alpine
+
+        env:
+          POSTGRES_USER: pulseboard_app
+          POSTGRES_PASSWORD: pulseboard_test_password
+          POSTGRES_DB: pulseboard_test
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U pulseboard_app -d pulseboard_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://pulseboard_app:pulseboard_test_password@127.0.0.1:5432/pulseboard_test?schema=public
+
+    steps:
+
+      # 1. Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Install pnpm
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.9.1
+
+      # 3. Install Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      # 4. Install dependencies
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 5. Apply database migrations
+      - name: Run Database Migrations
+        working-directory: apps/api
+        run: pnpm exec prisma db migrate
+
+      # 6. Backend TypeScript
+      - name: API Typecheck
+        run: pnpm --filter @pulseboard/api typecheck
+
+      # 7. Frontend TypeScript
+      - name: Web Typecheck
+        run: pnpm --filter @pulseboard/web typecheck
+
+      # 8. Frontend Lint
+      - name: Web Lint
+        run: pnpm --filter @pulseboard/web lint
+
+      # 9. Backend Tests
+      - name: API Tests
+        run: pnpm --filter @pulseboard/api test
+        env:
+          NODE_ENV: test
+
+      # 10. Frontend Tests
+      - name: Web Tests
+        run: pnpm --filter @pulseboard/web test
+
+      # 11. Backend Build
+      - name: API Build
+        run: pnpm --filter @pulseboard/api build
+
+      # 12. Frontend Build
+      - name: Web Build
+        run: pnpm --filter @pulseboard/web build

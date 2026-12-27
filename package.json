@@ -1,0 +1,27 @@
+{
+  "name": "pulseboard",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.9.1",
+  "engines": {
+    "node": ">=24.21.0 <25"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @pulseboard/web dev",
+    "dev:api": "pnpm --filter @pulseboard/api dev",
+
+    "test:api": "pnpm --filter @pulseboard/api test",
+    "test:web": "pnpm --filter @pulseboard/web test",
+    "test": "pnpm -r --if-present test",
+
+    "typecheck": "pnpm -r --if-present typecheck",
+
+    "build:api": "pnpm --filter @pulseboard/api build",
+    "build:web": "pnpm --filter @pulseboard/web build",
+    "build": "pnpm -r --if-present build",
+
+    "lint": "pnpm --filter @pulseboard/web lint",
+
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+  }
+}
