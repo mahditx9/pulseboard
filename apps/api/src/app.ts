@@ -2,6 +2,9 @@ import express from "express";
 
 import { dbHealthRouter } from "./routes/db-health.route.js";
 
+import { authRouter } from "./modules/auth/auth.route.js";
+import { authErrorHandler } from "./modules/auth/auth.error-handler.js";
+
 export const app = express();
 
 app.use(express.json({ limit: "32kb" }));
@@ -14,3 +17,5 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/health/db", dbHealthRouter);
+app.use("/api/auth",authRouter);
+app.use(authErrorHandler);

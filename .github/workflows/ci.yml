@@ -96,7 +96,7 @@ jobs:
         run: pnpm --filter @pulseboard/api test
         env:
           NODE_ENV: test
-
+          JWT_SECRET: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
       # 10. Frontend Tests
       - name: Web Tests
         run: pnpm --filter @pulseboard/web test
