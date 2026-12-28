@@ -3,7 +3,7 @@ packages:
   - "packages/*"
 
 allowBuilds:
-  argon2: set this to true or false
   esbuild: true
+  argon2: true
   sharp: false
   unrs-resolver: false
