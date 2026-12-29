@@ -2,6 +2,7 @@ import argon2 from "argon2";
 import type { LoginInput, RegisterInput } from "./auth.schema.js";
 import type { UserRepository } from "./auth.repository.js";
 import { signAccessToken } from "./auth.tokens.js";
+import { createAuthSession, revokeAuthSession, rotateAuthSession } from "./auth.sessions.js";
 
 export class AuthError extends Error {
   constructor(
@@ -72,12 +73,38 @@ export class AuthService {
     }
 
     const accessToken = await signAccessToken(user.id);
+    const session = await createAuthSession(user.id);
 
     return {
+      ...session,
       accessToken,
       tokenType: "Bearer" as const,
       expiresIn: 900,
       user: { id: user.id, email: user.email, name: user.name },
     };
+  }
+
+  async refresh(refreshToken: string) {
+    const session = await rotateAuthSession(refreshToken);
+    if (!session) throw new AuthError(401, "INVALID_REFRESH_TOKEN");
+
+    const user = await this.users.findPublicById(session.userId);
+    if (!user) {
+      await revokeAuthSession(session.refreshToken);
+      throw new AuthError(401, "INVALID_REFRESH_TOKEN");
+    }
+
+    const accessToken = await signAccessToken(user.id);
+    return {
+      accessToken,
+      tokenType: "Bearer" as const,
+      expiresIn: 900,
+      user,
+      ...session,
+    };
+  }
+
+  async logout(refreshToken: string | null) {
+    if (refreshToken) await revokeAuthSession(refreshToken);
   }
 }
