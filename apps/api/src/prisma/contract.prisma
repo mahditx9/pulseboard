@@ -47,11 +47,36 @@ model User {
   // Relations
   ownedWorkspaces Workspace[]      @relation("WorkspaceOwner")
   memberships     WorkspaceMember[]
+  authSessions    AuthSession[]
 
   createdProjects Project[] @relation("ProjectCreator")
 
   createdTasks  Task[] @relation("TaskCreator")
   assignedTasks Task[] @relation("TaskAssignee")
+}
+
+
+// ==============================
+// AUTH SESSION
+// ==============================
+
+model AuthSession {
+  id         Uuid     @id @onCreate(uuid(7))
+  userId     Uuid
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  user User @relation(
+    fields: [userId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
 }
 
 
