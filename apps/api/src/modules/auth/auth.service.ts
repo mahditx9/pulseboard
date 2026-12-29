@@ -53,6 +53,14 @@ export class AuthService {
     }
   }
 
+  async getCurrentUser(userId: string) {
+    const user = await this.users.findPublicById(userId);
+    if (!user) {
+      throw new AuthError(401, "INVALID_ACCESS_TOKEN");
+    }
+    return user;
+  }
+
   async login(input: LoginInput) {
     const user = await this.users.findByEmail(input.email);
     const isValid = user
