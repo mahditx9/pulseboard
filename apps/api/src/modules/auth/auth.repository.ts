@@ -12,6 +12,7 @@ export type StoredUser = PublicUser & {
 
 export interface UserRepository {
   findByEmail(email: string): Promise<StoredUser | null>;
+  findPublicById(id: string): Promise<PublicUser | null>;
   create(input: {
     email: string;
     name: string;
@@ -24,6 +25,13 @@ export const userRepository: UserRepository = {
     return db.orm.public.User
       .select("id", "email", "name", "passwordHash")
       .whereUnique({ email })
+      .first();
+  },
+
+  findPublicById(id) {
+    return db.orm.public.User
+      .select("id", "email", "name")
+      .whereUnique({ id })
       .first();
   },
 

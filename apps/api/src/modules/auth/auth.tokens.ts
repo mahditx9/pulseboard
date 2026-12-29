@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify } from "jose";
+import { errors, SignJWT, jwtVerify } from "jose";
 
 const ISSUER = "pulseboard-api";
 const AUDIENCE = "pulseboard-web";
@@ -32,9 +32,10 @@ export async function verifyAccessToken(token: string): Promise<string> {
     algorithms: ["HS256"],
     issuer: ISSUER,
     audience: AUDIENCE,
+    requiredClaims: ["exp", "sub"],
   });
   if (!payload.sub) {
-    throw new Error("Access token has no subject");
+    throw new errors.JWTInvalid("Access token has no subject");
   }
   return payload.sub;
 }

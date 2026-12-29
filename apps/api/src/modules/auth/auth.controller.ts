@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { AuthService } from "./auth.service.js";
+import { AuthError, AuthService } from "./auth.service.js";
 import { userRepository } from "./auth.repository.js";
 import { loginSchema, registerSchema } from "./auth.schema.js";
 
@@ -44,6 +44,25 @@ export async function loginController(
   try {
     const data = await authService.login(parsed.data);
     res.status(200).json(data);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function meController(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const userId: unknown = res.locals.authUserId;
+  if (typeof userId !== "string") {
+    next(new AuthError(401, "UNAUTHORIZED"));
+    return;
+  }
+
+  try {
+    const user = await authService.getCurrentUser(userId);
+    res.status(200).json({ user });
   } catch (error) {
     next(error);
   }
