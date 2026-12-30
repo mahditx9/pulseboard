@@ -184,7 +184,7 @@ export default function WorkspacesPage() {
               <span className="text-xs text-cyan-400">Your role: {selected.role}</span>
             </div>
             {selected.role !== "MEMBER" && <form onSubmit={(e) => void addMember(e)} className="mt-6 flex flex-wrap items-end gap-3 border-b border-zinc-800 pb-6">
-              <label className="min-w-56 flex-1 text-sm">Registered user's email
+              <label className="min-w-56 flex-1 text-sm">Registered user&apos;s email
                 <input type="email" required value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)}
                   className={fieldClass} placeholder="teammate@example.com" />
               </label>
