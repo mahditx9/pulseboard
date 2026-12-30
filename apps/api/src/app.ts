@@ -4,6 +4,7 @@ import { dbHealthRouter } from "./routes/db-health.route.js";
 
 import { authRouter } from "./modules/auth/auth.route.js";
 import { authErrorHandler } from "./modules/auth/auth.error-handler.js";
+import { workspaceRouter } from "./modules/workspace/workspace.route.js";
 
 export const app = express();
 
@@ -16,6 +17,7 @@ app.get("/health", (_req, res) => {
   });
 });
 
+app.use("/api/workspaces", workspaceRouter);
 app.use("/health/db", dbHealthRouter);
 app.use("/api/auth",authRouter);
 app.use(authErrorHandler);
