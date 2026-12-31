@@ -8,6 +8,8 @@ import { workspaceRouter } from "./modules/workspace/workspace.route.js";
 
 import { projectRouter } from "./modules/project/project.route.js";
 
+import { taskRouter } from "./modules/task/task.route.js";
+
 export const app = express();
 
 app.use(express.json({ limit: "32kb" }));
@@ -23,4 +25,5 @@ app.use("/api/workspaces", workspaceRouter);
 app.use("/health/db", dbHealthRouter);
 app.use("/api/auth",authRouter);
 app.use("/api/workspaces/:workspaceId/projects", projectRouter);
+app.use("/api/workspaces/:workspaceId/projects/:projectId/tasks", taskRouter);
 app.use(authErrorHandler);
